@@ -54,6 +54,10 @@ Before publishing a change, check:
 | `.github/workflows/deploy-pages.yml` | GitHub Pages build and deployment |
 | `README.md` | Project overview and maintainer notes |
 
+## License and asset rights
+
+No explicit repository license is currently declared. Public visibility does not grant permission to reuse or redistribute the game code, artwork, audio or other assets. A license should be added only after the owner confirms the intended reuse terms and rights for all included assets.
+
 ## Contributing
 
 Small, focused pull requests are welcome. Describe the affected gameplay state, browser/device used, and the steps needed to reproduce a bug. Avoid uploading private data, credentials or copyrighted game assets without permission.
