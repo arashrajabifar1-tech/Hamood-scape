@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+    paths:
+      - index.html
+      - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
 permissions:
@@ -14,7 +17,6 @@ permissions:
 concurrency:
   group: github-pages
   cancel-in-progress: false
-
 jobs:
   deploy:
     environment:
