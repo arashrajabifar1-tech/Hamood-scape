@@ -1,19 +1,70 @@
-# Hamood Escape
+# Hamood Escape | فرار از حمود
 
-بازی مستقل مرورگری «فرار از حمود» با رابط فارسی و ورودی HTML5.
+<p align="center">
+  <strong>A Persian-first HTML5 arcade escape game</strong><br/>
+  <em>یک بازی آرکید مرورگری مستقل با رابط فارسی</em>
+</p>
 
-## وضعیت فعلی
-- نسخهٔ درج‌شده در مستندات فعلی: **2.5**
-- مخزن مرجع: [arashrajabifar1-tech/Hamood-scape](https://github.com/arashrajabifar1-tech/Hamood-scape)
-- ورودی اجرا: `index.html`
-- زبان اصلی: فارسی
-- انتشار وب: GitHub Pages از طریق GitHub Actions در شاخهٔ `main`
+<p align="center">
+  <a href="https://arashrajabifar1-tech.github.io/Hamood-scape/"><strong>▶ Play the game</strong></a>
+  ·
+  <a href="https://github.com/arashrajabifar1-tech/Hamood-scape/actions/workflows/deploy-pages.yml"><strong>Deployment workflow</strong></a>
+  ·
+  <a href="https://github.com/arashrajabifar1-tech/Hamood-scape/issues"><strong>Feedback & issues</strong></a>
+</p>
 
-## اجرا
-برای اجرای سریع، `index.html` را در یک مرورگر به‌روز باز کنید. برای آزمون مسیر انتشار، PWA یا قابلیت‌هایی که به origin امن نیاز دارند، از HTTPS یا localhost استفاده کنید.
+<p align="center">
+  <img alt="GitHub Pages deployment" src="https://github.com/arashrajabifar1-tech/Hamood-scape/actions/workflows/deploy-pages.yml/badge.svg?branch=main"/>
+  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-game-orange?logo=html5&logoColor=white"/>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-browser%20%7C%20mobile-blue"/>
+  <img alt="Language" src="https://img.shields.io/badge/interface-Persian%20%7C%20RTL-success"/>
+</p>
 
-## انتشار
-هر تغییر را ابتدا روی شاخهٔ کاری بررسی کنید و سپس در `main` ادغام کنید. وضعیت اجرای workflow را در بخش Actions بررسی کنید؛ وجود فایل workflow به‌تنهایی به معنای انتشار موفق نیست.
+## Project overview
 
-## نگهداری مخزن
-این مخزن نسخهٔ مرجع بازی است. یک مخزن دیگر با نام مشابه و محتوای اصلی یکسان شناسایی شده است؛ برای توسعه و انتشارهای بعدی فقط از همین مخزن استفاده کنید تا تاریخچه و مسیر GitHub Pages دوشاخه نشوند.
+Hamood Escape is a lightweight browser game built with HTML5. The repository is intentionally compact: the game entry point is `index.html`, while GitHub Actions publishes the site to GitHub Pages.
+
+**Current repository version:** 2.5  
+**Primary language:** Persian (RTL)  
+**Deployment:** [GitHub Pages](https://arashrajabifar1-tech.github.io/Hamood-scape/)
+
+## Run locally
+
+1. Download or clone this repository.
+2. Open `index.html` in a modern browser.
+3. For testing browser features that require a secure origin, run a local HTTP server or use the deployed HTTPS page.
+
+No backend service or account is required to launch the local game.
+
+## Build, test and publish
+
+Every push to `main` invokes the GitHub Pages workflow. The deployment badge above reports the workflow state; a workflow file existing in the repository is not, by itself, proof that the latest deployment succeeded.
+
+Before publishing a change, check:
+- the game opens on desktop and a narrow mobile viewport;
+- input, restart and end-of-game states still work;
+- audio starts only under the browser's permitted user-interaction rules;
+- the deployed Pages site matches the intended commit.
+
+## Repository structure
+
+| Path | Purpose |
+|---|---|
+| `index.html` | Game UI, styles and browser game logic |
+| `.github/workflows/deploy-pages.yml` | GitHub Pages build and deployment |
+| `README.md` | Project overview and maintainer notes |
+
+## Contributing
+
+Small, focused pull requests are welcome. Describe the affected gameplay state, browser/device used, and the steps needed to reproduce a bug. Avoid uploading private data, credentials or copyrighted game assets without permission.
+
+## فارسی
+
+**فرار از حمود** یک بازی آرکید مستقل و سبک برای مرورگر است که با HTML5 ساخته شده و رابط اصلی آن فارسی و راست‌به‌چپ است.
+
+- اجرای بازی: [Hamood Escape](https://arashrajabifar1-tech.github.io/Hamood-scape/)
+- فایل ورودی: `index.html`
+- انتشار خودکار: GitHub Pages از طریق GitHub Actions
+- نسخه ثبت‌شده در مستندات این مخزن: **2.5**
+
+برای گزارش ایراد، لطفاً مراحل بازتولید مشکل، نوع دستگاه و مرورگر را در بخش Issues بنویسید.
