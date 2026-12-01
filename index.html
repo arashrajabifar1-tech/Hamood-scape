@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080a12">
+<meta name="application-name" content="Hamood Escape 2.5">
+<title>فرار از حمود | Hamood Escape v2.5</title>
+<style>
+:root{color-scheme:dark;--mint:#b7ff72;--gold:#ffd56b;--line:rgba(255,255,255,.13)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070912;color:#f8f7f1;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none;touch-action:none}
+body{position:fixed;inset:0;min-height:100dvh}
+#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 28%,rgba(2,3,9,.18) 64%,rgba(2,3,9,.82) 120%)}
+.topbar{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.brand,.stat,.iconbtn{background:linear-gradient(145deg,rgba(26,31,46,.84),rgba(9,12,21,.77));border:1px solid var(--line);box-shadow:0 8px 24px #0003;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{border-radius:17px;padding:9px 12px;min-width:130px}
+.brand strong{display:block;font-size:15px;letter-spacing:.1px}
+.brand small{display:block;color:#aeb7c7;font-size:10px;margin-top:2px;direction:ltr;text-align:right}
+.topright{display:flex;gap:7px;align-items:flex-start;pointer-events:auto}
+.stat{padding:8px 11px;border-radius:14px;min-width:67px;text-align:center}
+.stat span{font-size:10px;color:#aeb7c7;display:block}
+.stat b{font-size:16px;display:block;line-height:1.35;font-variant-numeric:tabular-nums}
+.iconbtn{width:39px;height:39px;border-radius:13px;color:#fff;display:grid;place-items:center;font-size:17px;cursor:pointer}
+.meterwrap{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 70px);left:16px;right:16px;pointer-events:none}
+.meterlabel{display:flex;justify-content:space-between;color:#c8cede;font-size:10px;margin-bottom:5px;text-shadow:0 2px 8px #000}
+.meter{height:5px;border-radius:9px;background:#ffffff25;overflow:hidden}
+#meterfill{height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--gold),#ff6c67);border-radius:9px;box-shadow:0 0 12px #b7ff7260;transition:width .1s linear}
+.hint{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 97px);left:0;right:0;text-align:center;color:#dce1ea;font-size:11px;opacity:.88;text-shadow:0 2px 8px #000;pointer-events:none;padding:0 18px}
+.controls{position:absolute;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 13px);padding:0 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;pointer-events:none}
+.movebtn{pointer-events:auto;width:clamp(68px,18vw,86px);height:clamp(61px,15vw,74px);border:1px solid #ffffff24;border-radius:22px;background:linear-gradient(155deg,rgba(29,35,51,.92),rgba(11,14,24,.9));color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;box-shadow:0 8px 24px #0005;touch-action:none;user-select:none}
+.movebtn:active,.movebtn.down{transform:scale(.96);background:linear-gradient(155deg,#29384b,#101520);border-color:#b7ff7280}
+.movebtn span{font-size:27px;line-height:1}
+.movebtn small{font-size:10px;color:#b9c1d0}
+.center-controls{display:flex;align-items:center;flex-direction:column;gap:8px;pointer-events:auto}
+.runpill{border:1px solid #b7ff725e;border-radius:99px;padding:9px 15px;background:#17201bbd;color:#d9ffbb;font-size:11px;box-shadow:0 4px 20px #0004;white-space:nowrap}
+.runpill b{color:#b7ff72}
+.jumpbtn{pointer-events:auto;width:clamp(68px,18vw,86px);height:clamp(52px,13vw,61px);border:1px solid var(--mint);border-radius:19px;background:linear-gradient(155deg,rgba(42,58,39,.95),rgba(14,25,17,.94));color:#e8ffd5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;box-shadow:0 8px 22px #0005;touch-action:none;user-select:none}
+.jumpbtn:active,.jumpbtn.down{transform:scale(.96);background:linear-gradient(155deg,#405b35,#18251b);border-color:var(--mint)}
+.jumpbtn span{font-size:23px;line-height:1}
+.jumpbtn small{font-size:10px;color:#cde7b6}
+.overlay{position:absolute;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(4,6,13,.37),rgba(4,6,13,.72));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.panel{width:min(100%,370px);border:1px solid #ffffff1b;border-radius:28px;padding:25px 21px 20px;text-align:center;background:linear-gradient(150deg,rgba(25,30,43,.95),rgba(7,10,18,.95));box-shadow:0 25px 90px #0009;max-height:90dvh;overflow:auto}
+.badge{display:inline-flex;align-items:center;gap:7px;border:1px solid #b7ff7250;background:#b7ff7210;color:#d8ffb7;border-radius:99px;padding:6px 11px;font-size:10px;margin-bottom:13px}
+.faceicon{margin:0 auto 8px;width:75px;height:75px;border-radius:24px;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#91d94c,#2d5723 70%);border:1px solid #d3ff8c55;box-shadow:0 0 37px #b7ff7221}
+.faceicon svg{width:60px;height:60px}
+h1{font-size:27px;margin:3px 0 7px;line-height:1.25;letter-spacing:-.6px}
+.subtitle{color:#bbc4d4;font-size:12px;line-height:1.9;margin:0 auto 17px;max-width:295px}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;text-align:right}
+ .mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px;text-align:right}
+.mode-option{font:inherit;min-width:0;border:1px solid #ffffff20;border-radius:15px;background:#ffffff07;color:#eef2f7;padding:11px 10px;text-align:right;cursor:pointer;transition:border-color .16s,background .16s,transform .16s}
+.mode-option[aria-pressed="true"]{border-color:var(--mint);background:rgba(183,255,114,.10);box-shadow:inset 0 0 0 1px rgba(183,255,114,.20)}
+.mode-option:active{transform:scale(.98)}
+.mode-option strong{display:block;color:var(--mint);font-size:12px;margin-bottom:4px}
+.mode-option small{display:block;color:#b8c2d1;font-size:10px;line-height:1.6}
+.controls.swipe-mode{justify-content:center}
+.controls.swipe-mode .movebtn,.controls.swipe-mode .jumpbtn{display:none}
+.controls.swipe-mode .center-controls{width:auto;pointer-events:none}
+.controls.swipe-mode .runpill{border-color:var(--mint)}
+.rule{border:1px solid #ffffff10;background:#ffffff05;border-radius:13px;padding:10px 9px;font-size:11px;color:#dce2ec;line-height:1.6}
+.rule b{display:block;color:var(--mint);font-size:12px;margin-bottom:2px}
+.primary{width:100%;border:0;border-radius:15px;background:linear-gradient(135deg,#c8ff91,#92e95b);color:#14200e;font-size:15px;font-weight:900;padding:14px 16px;box-shadow:0 7px 22px #9bf46620;cursor:pointer}
+.secondaryrow{display:flex;gap:8px;margin-top:9px}
+.secondary{flex:1;min-width:0;border:1px solid #ffffff19;border-radius:13px;background:#ffffff08;color:#e7eaf0;padding:10px 8px;font-size:11px;cursor:pointer}
+.note{font-size:10px;color:#8893a7;line-height:1.7;margin:12px 2px 0}
+.resultbig{font-size:39px;font-weight:900;color:var(--mint);line-height:1.25;margin:4px 0}
+.resultlabel{font-size:12px;color:#bfc8d7}
+.hidden{display:none!important}
+.toast{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 120px);left:50%;transform:translateX(-50%);padding:9px 14px;border:1px solid #ffffff22;background:#101522ed;border-radius:99px;color:#fff;font-size:11px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+#audiofile{display:none}
+@media(max-height:600px){.panel{padding:16px;border-radius:22px}.faceicon{width:53px;height:53px;margin-bottom:5px}.faceicon svg{width:44px;height:44px}h1{font-size:23px}.subtitle{margin-bottom:10px;line-height:1.65}.rules{margin-bottom:10px}.rule{padding:6px 8px}.badge{margin-bottom:8px}.note{margin-top:7px}}
+@media(max-width:380px){.topbar{left:8px;right:8px;gap:4px}.brand{width:104px;min-width:0;padding:7px 8px}.brand strong{font-size:12px}.brand small{font-size:9px}.topright{gap:4px}.stat{min-width:52px;padding:6px}.stat b{font-size:14px}.iconbtn{width:32px;height:36px;border-radius:11px}}
+@media(min-width:700px){.controls{max-width:560px;left:50%;right:auto;width:100%;transform:translateX(-50%)}.topbar{max-width:820px;left:50%;right:auto;width:calc(100% - 36px);transform:translateX(-50%)}.meterwrap{max-width:760px;left:50%;right:auto;width:calc(100% - 70px);transform:translateX(-50%)}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="بازی فرار از حمود نسخه ۲.۲ با دو حالت کنترل"></canvas><div class="vignette"></div>
+<div class="topbar">
+  <div class="brand"><strong>فرار از حمود 😳</strong><small>HAMOOD ESCAPE</small></div>
+  <div class="topright">
+    <div class="stat"><span>زمان فرار</span><b id="timeStat">۰.۰ ث</b></div>
+    <div class="stat"><span>رکورد</span><b id="bestStat">۰ ث</b></div>
+    <button class="iconbtn" id="soundBtn" aria-label="روشن یا خاموش کردن صدا" title="صدا">🔊</button>
+    <button class="iconbtn" id="pauseBtn" aria-label="توقف بازی" title="توقف">Ⅱ</button>
+  </div>
+</div>
+<div class="meterwrap"><div class="meterlabel"><span>فاصله تا حمود 👀</span><span id="distanceLabel">فعلاً امنی...</span></div><div class="meter"><div id="meterfill"></div></div></div>
+<div class="hint" id="hint">از موانع جاخالی بده؛ برخورد واقعی یعنی باخت!</div>
+<div class="toast" id="toast"></div>
+<div class="controls" id="controls">
+  <button class="movebtn" id="leftBtn" aria-label="حرکت به چپ"><span>←</span><small>فرار چپ</small></button>
+  <div class="center-controls"><div class="runpill" id="runPill">🏃 <b>بدَو!</b> · جاخالی بده</div><button class="jumpbtn" id="jumpBtn" aria-label="پرش برای عبور از مانع"><span>⬆</span><small>پرش</small></button></div>
+  <button class="movebtn" id="rightBtn" aria-label="حرکت به راست"><span>→</span><small>فرار راست</small></button>
+</div>
+<div class="overlay" id="startOverlay">
+ <div class="panel">
+  <div class="badge">● بقا در برابر سلطان دست‌زدن</div>
+  <div class="faceicon" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M28 13 Q27 5 34 5 L47 5 Q53 7 52 15 L50 20 L29 20Z" fill="#17191d"/><ellipse cx="40" cy="34" rx="22" ry="27" fill="#edc4a1"/><ellipse cx="18" cy="35" rx="5" ry="8" fill="#d6a482"/><ellipse cx="62" cy="35" rx="5" ry="8" fill="#d6a482"/><ellipse cx="31" cy="31" rx="7" ry="9" fill="#fff"/><ellipse cx="49" cy="31" rx="7" ry="9" fill="#fff"/><ellipse cx="32" cy="32" rx="3.4" ry="5" fill="#36271f"/><ellipse cx="48" cy="32" rx="3.4" ry="5" fill="#36271f"/><path d="M39 37 L35 44 Q40 48 45 44" fill="#c58b6a"/><path d="M33 52 Q40 56 47 51" stroke="#834b43" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M17 62 Q40 52 63 62 L67 78 L13 78Z" fill="#8ad648"/></svg></div>
+  <h1>حمود داره میاد! 😂</h1>
+  <p class="subtitle">صدای حمود پخش می‌شود؛ حرکت دست‌هایش با ضرب صدا هماهنگ است. حمود کم‌کم نزدیک‌تر می‌شود و موانع هم به‌تدریج سریع‌تر و بیشتر می‌شوند. حالت کنترل دلخواهت را انتخاب کن!</p>
+  <div class="mode-picker" role="group" aria-label="انتخاب حالت بازی">
+   <button class="mode-option" type="button" data-mode="buttons" aria-pressed="true"><strong>🎮 حالت دکمه‌ای</strong><small>چپ و راست با دکمه؛ پرش با دکمهٔ وسط</small></button>
+   <button class="mode-option" type="button" data-mode="swipe" aria-pressed="false"><strong>👆 حالت لمسی</strong><small>کشیدن انگشت برای حرکت؛ لمس صفحه برای پرش</small></button>
+  </div>
+  <div class="rules"><div class="rule"><b>← →</b>دکمه‌ها رو نگه دار یا انگشت بکش</div><div class="rule"><b>⬆ پرش / Space</b>از روی مانع‌ها بپر</div></div>
+  <button class="primary" id="startBtn">شروع فرار! 🏃‍♂️</button>
+  <button class="secondary" id="pickAudioBtn" style="width:100%;margin-top:9px;padding:12px">🎵 انتخاب یا جایگزینی صدای حمود</button>
+  <input id="audiofile" type="file" accept="audio/*">
+  <p class="note">صدای کوتاه حمود (حدود ۶۶ کیلوبایت) به‌صورت پیش‌فرض به بازی وصل شده و از اینترنت پخش می‌شود. برای اجرای کاملاً آفلاین، فایل صوتی خودت را از همین‌جا انتخاب کن. پس از پایان صدا، ۳ ثانیه مکث و سپس تکرار می‌شود.</p>
+ </div>
+</div>
+<div class="overlay hidden" id="endOverlay"><div class="panel">
+  <div class="badge" id="endBadge">پایان بازی</div><div class="faceicon" aria-hidden="true"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="39" rx="23" ry="28" fill="#edc4a1"/><path d="M25 15 Q26 4 39 7 Q53 5 54 17 L51 21 L27 21Z" fill="#17191d"/><ellipse cx="31" cy="34" rx="7" ry="9" fill="#fff"/><ellipse cx="49" cy="34" rx="7" ry="9" fill="#fff"/><circle cx="32" cy="34" r="4" fill="#2c211e"/><circle cx="48" cy="34" r="4" fill="#2c211e"/><ellipse cx="40" cy="45" rx="5" ry="3" fill="#bc8366"/><path d="M31 53 Q40 62 49 53" stroke="#7d3734" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+  <h1 id="endTitle">گرفتت! 😂</h1><p class="subtitle" id="endSubtitle">حمود سریع‌تر از چیزی بود که فکر می‌کردی.</p>
+  <div class="resultbig" id="finalTime">۰ ثانیه</div><div class="resultlabel">زمانی که دوام آوردی</div>
+  <div class="secondaryrow"><button class="secondary" id="againBtn">🔁 دوباره بازی کن</button><button class="secondary" id="backBtn">↩ منوی اصلی</button></div>
+  <p class="note">نکته: با حرکت‌های حساب‌شده جاخالی بده؛ مانع فقط وقتی می‌بازی که واقعاً با شخصیتت برخورد کند.</p>
+ </div></div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+const $=id=>document.getElementById(id);
+const ui={time:$('timeStat'),best:$('bestStat'),meter:$('meterfill'),dist:$('distanceLabel'),hint:$('hint'),toast:$('toast'),start:$('startOverlay'),end:$('endOverlay'),startBtn:$('startBtn'),pause:$('pauseBtn'),sound:$('soundBtn'),pick:$('pickAudioBtn'),file:$('audiofile'),controls:$('controls'),jump:$('jumpBtn'),title:$('endTitle'),sub:$('endSubtitle'),final:$('finalTime'),badge:$('endBadge'),runPill:$('runPill')};
+const modeButtons=[...document.querySelectorAll('.mode-option')];
+let gameMode='buttons',themeIndex=-1;
+const THEMES=[
+ {name:'شب فیروزه‌ای',sky:['#07151b','#102c35','#071116'],floor:'#08191e',grid:'#70c5c4',stars:'#c9f0ec',glow:'rgba(80,190,185,.19)',mint:'#8ff0d6',gold:'#e4d58c',runner:'#a7fff0',orbX:.48},
+ {name:'غروب بنفش',sky:['#100d20','#211936','#0c0b18'],floor:'#100d1b',grid:'#aa91d7',stars:'#e6d9ff',glow:'rgba(155,117,220,.2)',mint:'#c8a8ff',gold:'#f4c98a',runner:'#d7c2ff',orbX:.62},
+ {name:'کویر آبی',sky:['#17111a','#2a1d2b','#100e18'],floor:'#17121c',grid:'#d39a80',stars:'#ffe1c9',glow:'rgba(212,139,112,.18)',mint:'#ffd08e',gold:'#f3a98c',runner:'#ffddb2',orbX:.36},
+ {name:'جنگل نئونی',sky:['#071610','#10281d','#07120e'],floor:'#08170f',grid:'#83c98c',stars:'#d8f7ce',glow:'rgba(108,194,121,.19)',mint:'#a9f27e',gold:'#e7d887',runner:'#c6ffa0',orbX:.54},
+ {name:'شب آبی',sky:['#081321','#13253d','#080f1b'],floor:'#091625',grid:'#79a9df',stars:'#d7e8ff',glow:'rgba(93,145,214,.2)',mint:'#8dd7ff',gold:'#f0d68b',runner:'#b2e7ff',orbX:.43}
+];
+let currentTheme=THEMES[0];
+function applyRandomTheme(){let next=Math.floor(Math.random()*THEMES.length);if(THEMES.length>1&&next===themeIndex)next=(next+1+Math.floor(Math.random()*(THEMES.length-1)))%THEMES.length;themeIndex=next;currentTheme=THEMES[next];const root=document.documentElement;root.style.setProperty('--mint',currentTheme.mint);root.style.setProperty('--gold',currentTheme.gold);root.style.setProperty('--line','rgba(255,255,255,.15)');document.querySelector('meta[name="theme-color"]').content=currentTheme.sky[0];}
+function updateModeUI(){modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===gameMode)));ui.controls.classList.toggle('swipe-mode',gameMode==='swipe');if(gameMode==='swipe'){ui.runPill.innerHTML='👆 <b>کشیدن = حرکت</b> · لمس = پرش';ui.hint.textContent='انگشتت را چپ و راست بکش؛ برای پرش رو به بالا بکش یا لمس کن!'}else{ui.runPill.innerHTML='🏃 <b>بدَو!</b> · جاخالی بده';ui.hint.textContent='سه مسیر پیش روست؛ با تغییر مسیر یا پرش از موانع جاده فرار کن!'}}
+let W=0,H=0,DPR=1,last=0,raf=0;
+let gameState='menu',elapsed=0,best=0,soundOn=true;
+let player={x:.5,target:.5,run:0,step:0,jumpHeight:0,jumpVelocity:0,lean:0};
+let hamood={x:.5,tx:.5,progress:0,bob:0,clapTimer:99,clapFlash:0,blink:0};
+let obstacles=[],obstacleClock=0,obstacleId=0,lastObstacleLane=.5,lastObstacleType='';
+let keys={left:false,right:false};
+// Audio system
+let audioCtx=null,analyser=null,freqData=null,audioSource=null;
+let chosenAudio=null,audioObjectUrl=null,usingDefaultAudio=false,audioFailed=false;
+const DEFAULT_HAMOOD_AUDIO='https://www.instantsoundfx.com/download/hamood-habibi/';
+let beatRaw=0,beatSmooth=0,previousSpectrum=null,audioSignalSeen=false,audioNoiseFloor=.035,lastAudioClapTime=-10;
+let silenceTimer=null,lastClapTone=0;
+const faNum=n=>{try{return Math.max(0,n).toLocaleString('fa-IR',{maximumFractionDigits:1,minimumFractionDigits:1})}catch(_){return String(n.toFixed(1))}};
+function resize(){DPR=Math.min(window.devicePixelRatio||1,1.5);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.floor(W*DPR);canvas.height=Math.floor(H*DPR);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}
+window.addEventListener('resize',resize,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(resize,120),{passive:true});resize();applyRandomTheme();
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}function lerp(a,b,t){return a+(b-a)*t}
+// ============ AUDIO ============
+function initAudioCtx(){if(!soundOn)return null;try{if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()}catch(e){}return audioCtx}
+function setupAnalyser(){if(!chosenAudio||usingDefaultAudio)return;const c=initAudioCtx();if(!c)return;try{if(audioSource){try{audioSource.disconnect()}catch(e){}audioSource=null}if(!analyser){analyser=c.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.22;analyser.minDecibels=-88;analyser.maxDecibels=-18;freqData=new Uint8Array(analyser.frequencyBinCount);previousSpectrum=new Uint8Array(analyser.frequencyBinCount)}audioSource=c.createMediaElementSource(chosenAudio);audioSource.connect(analyser);analyser.connect(c.destination);chosenAudio.volume=.48}catch(e){}}
+function ensureDefaultAudio(){if(chosenAudio)return;try{chosenAudio=new Audio(DEFAULT_HAMOOD_AUDIO);chosenAudio.preload='none';chosenAudio.loop=false;chosenAudio.volume=.44;usingDefaultAudio=true;audioFailed=false;chosenAudio.addEventListener('ended',onMusicEnded);chosenAudio.addEventListener('error',()=>{audioFailed=true;if(gameState==='play')toast('صدای آنلاین در دسترس نبود؛ فایل صوتی را بارگذاری کن')},{once:true})}catch(e){audioFailed=true}}
+function readBeat(dt){
+ if(!analyser||!freqData){beatRaw=0;return 0}
+ analyser.getByteFrequencyData(freqData);
+ let energy=0,flux=0,count=0;
+ // Mid/high band captures the sharp transient of a hand clap better than bass-only beat tracking.
+ const lo=18,hi=Math.min(100,freqData.length);
+ for(let i=lo;i<hi;i++){energy+=freqData[i];if(previousSpectrum)flux+=Math.max(0,freqData[i]-previousSpectrum[i]);count++}
+ energy=count?energy/count/255:0;flux=count?flux/count/255:0;
+ if(previousSpectrum)previousSpectrum.set(freqData);
+ beatRaw=energy;
+ if(energy>.025)audioSignalSeen=true;
+ audioNoiseFloor=audioNoiseFloor*.985+energy*.015;
+ if(energy>Math.max(.08,audioNoiseFloor*1.8)&&flux>.009&&elapsed-lastAudioClapTime>.24){lastAudioClapTime=elapsed;triggerClap()}
+ return beatRaw;
+}
+function updateBeat(dt){readBeat(dt);const target=Math.min(1,beatRaw*2.1);if(target>beatSmooth)beatSmooth=beatSmooth*.42+target*.58;else beatSmooth=beatSmooth*.88+target*.12;
+ if(hamood.clapTimer<.6)hamood.clapTimer+=dt;
+ hamood.clapFlash=Math.max(0,hamood.clapFlash-dt*5.5);
+}
+function triggerClap(){hamood.clapTimer=0;hamood.clapFlash=1;}
+function smooth01(v){v=clamp(v,0,1);return v*v*(3-2*v)}
+function clapPose(){const t=hamood.clapTimer;const close=smooth01(t/.065)*(1-smooth01((t-.12)/.16));return clamp(close,0,1)}
+function clapSound(){if(!soundOn)return;const c=initAudioCtx();if(!c)return;try{const now=c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(180,now);o.frequency.exponentialRampToValueAtTime(80,now+.06);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.15,now+.005);g.gain.exponentialRampToValueAtTime(.0001,now+.08);o.connect(g);g.connect(c.destination);o.start(now);o.stop(now+.1)}catch(e){}}
+function playMusic(){if(!chosenAudio||!soundOn||audioFailed)return;try{if(silenceTimer){clearTimeout(silenceTimer);silenceTimer=null}chosenAudio.currentTime=0;chosenAudio.play().catch(()=>{audioFailed=true;if(gameState==='play')toast('برای صدای حمود به اینترنت نیاز است')})}catch(e){audioFailed=true}}
+function pauseMusic(){if(chosenAudio)try{chosenAudio.pause()}catch(e){}}
+function scheduleMusicLoop(){if(silenceTimer)clearTimeout(silenceTimer);silenceTimer=setTimeout(()=>{silenceTimer=null;if(gameState==='play'&&soundOn)playMusic()},3000)}
+function onMusicEnded(){if(gameState==='play')scheduleMusicLoop()}
+function toast(msg){ui.toast.textContent=msg;ui.toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>ui.toast.classList.remove('show'),1500)}
+// ============ GAME ============
+function setBest(){try{best=Number(localStorage.getItem('hamoodEscapeBest')||0)||0}catch(e){best=0}ui.best.textContent=faNum(best)+' ث'}setBest();
+function startGame(){applyRandomTheme();updateModeUI();if(usingDefaultAudio&&audioFailed){chosenAudio=null;usingDefaultAudio=false;audioFailed=false}initAudioCtx();ensureDefaultAudio();if(chosenAudio&&!audioFailed&&soundOn){playMusic();if(gameMode==='swipe')ui.runPill.innerHTML='🎵 👆 <b>کشیدن = حرکت</b> · لمس = پرش';else ui.runPill.innerHTML='🎵 <b>صدای حمود</b> · بدَو!'}else if(gameMode==='swipe'){ui.runPill.innerHTML='👆 <b>کشیدن = حرکت</b> · لمس = پرش'}else{ui.runPill.innerHTML='🏃 <b>بدَو!</b> · جاخالی بده'}
+ elapsed=0;last=performance.now();player={x:.5,target:.5,run:0,step:0,jumpHeight:0,jumpVelocity:0,lean:0};hamood={x:.5,tx:.5,progress:0,bob:0,clapTimer:99,clapFlash:0,blink:0};keys={left:false,right:false};audioSignalSeen=false;audioNoiseFloor=.035;lastAudioClapTime=-10;lastClapTone=0;if(previousSpectrum)previousSpectrum.fill(0);gameState='play';ui.start.classList.add('hidden');ui.end.classList.add('hidden');ui.pause.textContent='Ⅱ';ui.pause.classList.remove('hidden');ui.hint.textContent=gameMode==='swipe'?'انگشتت را چپ و راست بکش؛ برای پرش رو به بالا بکش یا لمس کن!':'سه مسیر پیش روست؛ با تغییر مسیر یا پرش از موانع جاده فرار کن!';ui.meter.style.width='0%';obstacles=[];obstacleClock=.8;obstacleId=0;lastObstacleLane=.5;lastObstacleType='';ui.time.textContent='۰.۰ ث';beatSmooth=0;beatRaw=0;ui.sound.textContent=soundOn?'🔊':'🔇'}
+function pauseGame(){if(gameState==='play'){gameState='paused';pauseMusic();if(silenceTimer){clearTimeout(silenceTimer);silenceTimer=null}ui.pause.textContent='▶';ui.hint.textContent='بازی متوقف شده';toast('⏸ بازی متوقف شد')}else if(gameState==='paused'){gameState='play';last=performance.now();if(chosenAudio&&soundOn&&!audioFailed)chosenAudio.play().catch(()=>{});ui.pause.textContent='Ⅱ';ui.hint.textContent=gameMode==='swipe'?'انگشتت را چپ و راست بکش؛ برای پرش رو به بالا بکش یا لمس کن!':'سه مسیر پیش روست؛ با تغییر مسیر یا پرش از موانع جاده فرار کن!';toast('▶ ادامه بده!')}}
+function finishGame(win=false,reason='hamood'){if(gameState!=='play')return;gameState=win?'win':'over';pauseMusic();if(silenceTimer){clearTimeout(silenceTimer);silenceTimer=null}keys.left=keys.right=false;if(ui.jump)ui.jump.classList.remove('down');player.jumpVelocity=0;const nb=elapsed>best;if(nb){best=elapsed;try{localStorage.setItem('hamoodEscapeBest',String(best))}catch(e){}setBest()}ui.final.textContent=faNum(elapsed)+' ثانیه';if(win){ui.title.textContent='فرار کردی! افسانه‌ای! 🏆';ui.sub.textContent='باورکردنی نیست! حمود جا موند.';ui.badge.textContent='🏆 رکورد فرار'}else if(reason==='obstacle'){ui.title.textContent='برخورد کردی! 💥';ui.sub.textContent='به مانع خوردی؛ باید زودتر جاخالی می‌دادی!';ui.badge.textContent='💥 برخورد با مانع'}else{ui.title.textContent='گرفتت! 😂';ui.sub.textContent='حمود بهت رسید و فرار تموم شد!';ui.badge.textContent='👏 حمود برنده شد'}if(nb)ui.sub.textContent+=' رکورد جدید خودته!';ui.end.classList.remove('hidden');ui.pause.classList.add('hidden');ui.hint.textContent=win?'بردی!':'بازی تموم شد'}
+function obstacleGeometry(o,z=o.z){
+ const size=Math.min(W,H)*(.025+z*.075);
+ const x=W*(.5+(o.lane-.5)*(.25+z*1.15));
+ const y=H*(.635+z*.30);
+ const halfWidth=size*(o.type==='barrier'?1.18:o.type==='ball'?.72:o.type==='rock'?.9:o.type==='crate'?.72:.8);
+ const top=y-size*(o.type==='crate'?1:o.type==='barrier'?.62:1.35);
+ const bottom=y+(o.type==='crate'?0:o.type==='barrier'?.12:size*.45);
+ const vertices=o.type==='cone'?[{x,y:top},{x:x+size*.8,y:bottom},{x:x-size*.8,y:bottom}]:null;
+ return {x,y,size,left:x-halfWidth,right:x+halfWidth,top,bottom,vertices};
+}
+function playerHitbox(px=player.x,jumpHeight=player.jumpHeight){
+ const s=Math.min(W,H*.9)/430,cx=px*W,cy=H*.805-jumpHeight;
+ return {left:cx-10*s,right:cx+10*s,top:cy-36*s,bottom:cy+1*s};
+}
+function rectsOverlap(a,b){return a.left<=b.right&&a.right>=b.left&&a.top<=b.bottom&&a.bottom>=b.top}
+function triangleRectOverlap(rect,vertices){
+ const corners=[{x:rect.left,y:rect.top},{x:rect.right,y:rect.top},{x:rect.right,y:rect.bottom},{x:rect.left,y:rect.bottom}];
+ const axes=[{x:1,y:0},{x:0,y:1}];
+ for(let i=0;i<3;i++){const a=vertices[i],b=vertices[(i+1)%3],dx=b.x-a.x,dy=b.y-a.y;axes.push({x:-dy,y:dx})}
+ for(const axis of axes){
+  let pMin=Infinity,pMax=-Infinity,rMin=Infinity,rMax=-Infinity;
+  for(const v of vertices){const d=v.x*axis.x+v.y*axis.y;pMin=Math.min(pMin,d);pMax=Math.max(pMax,d)}
+  for(const v of corners){const d=v.x*axis.x+v.y*axis.y;rMin=Math.min(rMin,d);rMax=Math.max(rMax,d)}
+  if(pMax<rMin||rMax<pMin)return false;
+ }
+ return true;
+}
+const OBSTACLE_CONTACT_Z=.685;
+function obstacleIntersectsPlayer(o,z,px,jumpHeight){
+ // Collision is evaluated at one visible contact plane, never while an object is distant.
+ if(Math.abs(z-OBSTACLE_CONTACT_Z)>.018)return false;
+ const g=obstacleGeometry(o,z);
+ const laneX=g.x/W;
+ const laneTolerance=o.type==='barrier'?.125:.105;
+ // A clear lane change or a sufficiently high jump always avoids the obstacle.
+ if(Math.abs(px-laneX)>laneTolerance)return false;
+ return jumpHeight<58;
+}
+function obstacleHitsPlayer(o,z0,z1,px0,px1,jump0,jump1){
+ // Only test the instant the obstacle crosses the runner's contact plane.
+ if(z0>OBSTACLE_CONTACT_Z||z1<OBSTACLE_CONTACT_Z||z1<=z0)return false;
+ const t=clamp((OBSTACLE_CONTACT_Z-z0)/(z1-z0),0,1);
+ const px=lerp(px0,px1,t),jh=lerp(jump0,jump1,t);
+ return obstacleIntersectsPlayer(o,OBSTACLE_CONTACT_Z,px,jh);
+}
+function hamoodHitsPlayer(){
+ const p=hamood.progress;if(p<.94)return false;
+ const scale=(Math.min(W,H*.78)/430)*(.53+p*.83);
+ const hx=hamood.x*W,hy=H*(.59+p*.175);
+ // Only the lower body/legs can touch the runner; the oversized head is not a hitbox.
+ const h={left:hx-36*scale,right:hx+36*scale,top:hy-18*scale,bottom:hy+3*scale};
+ return rectsOverlap(playerHitbox(),h);
+}
+function startJump(){
+ if(gameState!=='play'){if(gameState==='menu')toast('اول بازی را شروع کن');return false}
+ if(player.jumpHeight>1||player.jumpVelocity>0)return false;
+ player.jumpVelocity=760;player.jumpHeight=1;
+ return true;
+}
+function update(dt){
+ if(gameState!=='play')return;
+ elapsed+=dt;
+ const p=clamp(elapsed/90,0,1);
+ // Difficulty grows smoothly (slow start, steady middle, controlled late-game ramp).
+ const difficulty=p*p*(3-2*p);
+ // Keep Hamood visibly approaching, but preserve a permanent gap from the runner.
+ hamood.progress=.04+p*.52;
+ hamood.bob=Math.sin(elapsed*7.2)*.035;
+ hamood.blink=(Math.sin(elapsed*2.1)+1)/2;
+ const previousPlayerX=player.x,previousJump=player.jumpHeight;
+ // Smooth acceleration and direction-aware running.
+ const move=(keys.right?1:0)-(keys.left?1:0);
+ if(move!==0)player.target=clamp(player.target+move*dt*1.55,.08,.92);
+ player.x=lerp(player.x,player.target,Math.min(1,dt*(move?17:12)));
+ player.step+=dt*(move?13:2.3);
+ player.run=lerp(player.run,Math.abs(move),Math.min(1,dt*8));
+ player.lean=lerp(player.lean,move*.13,Math.min(1,dt*9));
+ // Jump physics: one readable arc, no accidental double-jump.
+ if(player.jumpHeight>0||player.jumpVelocity>0){
+  player.jumpHeight+=player.jumpVelocity*dt;
+  player.jumpVelocity-=1850*dt;
+  if(player.jumpHeight<=0){player.jumpHeight=0;player.jumpVelocity=0}
+ }
+ const chaseEase=Math.min(1,dt*(.34+difficulty*.34));
+ hamood.tx=lerp(hamood.tx,player.x,chaseEase);
+ hamood.x=lerp(hamood.x,hamood.tx,Math.min(1,dt*(.58+difficulty*.18)));
+ // Default remote clip cannot be safely analysed cross-origin; sync a light visual clap rhythm to its playback clock.
+ if(usingDefaultAudio&&chosenAudio&&!chosenAudio.paused&&!audioFailed){
+  const beatStep=.78,phase=(chosenAudio.currentTime||0)%beatStep;
+  if(phase<dt+.025&&elapsed-lastAudioClapTime>.45){lastAudioClapTime=elapsed;triggerClap()}
+ }
+ // Obstacle generation: keep enough reaction time and avoid identical consecutive lanes.
+ obstacleClock-=dt;
+ if(obstacleClock<=0){
+  const lanes=[.22,.5,.78].filter(l=>Math.abs(l-lastObstacleLane)>.01);
+  const lane=lanes[Math.floor(Math.random()*lanes.length)];
+  lastObstacleLane=lane;
+  // Obstacles come from the road itself, not from Hamood. Keep a broad visual variety.
+  const obstacleTypes=['crate','cone','tile','barrel','rock','barrier','ball'];
+  const choices=obstacleTypes.filter(t=>t!==lastObstacleType);
+  const type=choices[Math.floor(Math.random()*choices.length)];
+  lastObstacleType=type;
+  obstacles.push({id:++obstacleId,lane,z:0,type});
+  // At least ~1.5s between spawns: never create unavoidable back-to-back hits.
+  const spawnInterval=1.82-.34*difficulty;
+  obstacleClock=Math.max(1.46,spawnInterval*(.98+Math.random()*.04));
+ }
+ const obstacleSpeed=.34+.12*difficulty;
+ for(const o of obstacles){
+  const oldZ=o.z;o.z+=dt*obstacleSpeed;
+  if(obstacleHitsPlayer(o,oldZ,o.z,previousPlayerX,player.x,previousJump,player.jumpHeight)){
+   finishGame(false,'obstacle');return;
+  }
+ }
+ obstacles=obstacles.filter(o=>o.z<1.08);
+ if(hamoodHitsPlayer()){finishGame(false,'hamood');return}
+ // If no analysable local audio is available, keep the built-in soft clap and hands in sync.
+ if(soundOn&&(!chosenAudio||audioFailed)&&elapsed-lastClapTone>Math.max(.7,.92-p*.12)){
+  lastClapTone=elapsed;clapSound();triggerClap();
+ }
+ ui.time.textContent=faNum(elapsed)+' ث';
+ ui.meter.style.width=((elapsed%60)/60*100).toFixed(1)+'%';
+ ui.dist.textContent=p<.25?'مسیر تازه شروع شده':p<.56?'سرعت بیشتر می‌شود':'تمرکز کن؛ مسیر سریع‌تر است!';
+}
+function ellipse(x,y,rx,ry,fill,stroke){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function limb(x1,y1,x2,y2,w,color){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineCap='round';ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke();ctx.beginPath();ctx.arc(x1,y1,w*.5,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.beginPath();ctx.arc(x2,y2,w*.46,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function drawBackground(t){const th=currentTheme;const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,th.sky[0]);sky.addColorStop(.46,th.sky[1]);sky.addColorStop(1,th.sky[2]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ const sx=W*th.orbX,sy=H*.55,rad=Math.max(W,H)*.72;const light=ctx.createRadialGradient(sx,sy,1,sx,sy,rad);light.addColorStop(0,th.glow);light.addColorStop(.3,'rgba(90,110,145,.09)');light.addColorStop(1,'rgba(10,12,22,0)');ctx.fillStyle=light;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<23;i++){const x=((i*97+Math.sin(t*.3+i)*25)%W+W)%W,y=((i*163+t*(7+i%3)*.7)%H);ctx.fillStyle=th.stars;ctx.globalAlpha=.08+(i%4)*.025;ctx.beginPath();ctx.arc(x,y,i%3===0?1.4:.8,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ const horizon=H*.63;ctx.fillStyle=th.floor;ctx.beginPath();ctx.moveTo(0,horizon);ctx.lineTo(W,horizon);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+ ctx.save();ctx.globalAlpha=.16;ctx.strokeStyle=th.grid;ctx.lineWidth=1;for(let i=-7;i<=7;i++){ctx.beginPath();ctx.moveTo(W*.5+i*W*.028,horizon);ctx.lineTo(W*.5+i*W*.22,H);ctx.stroke()}const phase=(t*.72)%1;for(let j=0;j<9;j++){const f=((j/9+phase)%1);const y=horizon+(H-horizon)*f*f;ctx.globalAlpha=.10+.12*f;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.globalAlpha=.16;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(W*.5+side*W*.085,horizon);ctx.lineTo(W*.5+side*W*.39,H);ctx.stroke()}ctx.restore();
+ const fl=ctx.createRadialGradient(W*th.orbX,H*.7,2,W*.5,H*.72,W*.55);fl.addColorStop(0,th.glow);fl.addColorStop(.48,'rgba(107,120,166,.075)');fl.addColorStop(1,'rgba(7,9,16,0)');ctx.fillStyle=fl;ctx.fillRect(0,horizon,W,H-horizon)}
+function drawHamood(t){
+ const p=hamood.progress,beat=beatSmooth;
+ const scale=(Math.min(W,H*.78)/430)*(.53+p*.83),gx=hamood.x*W;
+ const stride=Math.sin(t*8.5),clap=clapPose();
+ const gy=H*(.59+p*.175)+Math.sin(t*4.7)*scale*1.6-beat*scale*2.5+stride*scale*.7;
+ ctx.save();ctx.translate(gx,gy);ctx.scale(scale,scale);
+ // Ground shadow stays under Hamood while the upper body bounces lightly.
+ ctx.save();ctx.globalAlpha=.38;ctx.fillStyle='#020308';ctx.beginPath();ctx.ellipse(0,5,58+scale*3,12,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ const legSwing=stride*4.2;
+ limb(-17,-30,-20+legSwing,-2,7,'#b82236');limb(17,-30,20-legSwing,-2,7,'#b82236');
+ ctx.save();ctx.translate(-21+legSwing,-1);ctx.rotate(-.06);ellipse(0,0,11,6,'#111218');ctx.restore();
+ ctx.save();ctx.translate(21-legSwing,-1);ctx.rotate(.06);ellipse(0,0,11,6,'#111218');ctx.restore();
+ const shirt=ctx.createLinearGradient(-45,-90,46,-13);shirt.addColorStop(0,'#a5e94e');shirt.addColorStop(.48,'#72b92e');shirt.addColorStop(1,'#3f741d');
+ ctx.beginPath();ctx.moveTo(-25,-88);ctx.quadraticCurveTo(-38,-83,-43,-53);ctx.quadraticCurveTo(-45,-26,-29,-18);ctx.quadraticCurveTo(0,-8,29,-18);ctx.quadraticCurveTo(45,-29,42,-56);ctx.quadraticCurveTo(38,-80,24,-88);ctx.lineTo(14,-84);ctx.lineTo(-14,-84);ctx.closePath();ctx.fillStyle=shirt;ctx.fill();ctx.strokeStyle='#b7ee6945';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.strokeStyle='#b9f274';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-24,-82);ctx.quadraticCurveTo(-22,-95,-13,-95);ctx.moveTo(24,-82);ctx.quadraticCurveTo(22,-95,13,-95);ctx.stroke();
+ // Arms rest naturally at the sides, then move together quickly on the detected clap transient.
+ const sway=Math.sin(t*3.4)*2.5;
+ const lx=lerp(-54+sway,-5,clap),ly=lerp(-31+Math.sin(t*3)*2,-59,clap);
+ const rx=lerp(54-sway,5,clap),ry=lerp(-31+Math.cos(t*3)*2,-59,clap);
+ const elx=lerp(-43,-27,clap),ely=lerp(-45,-49,clap),erx=lerp(43,27,clap),ery=lerp(-45,-49,clap);
+ limb(-31,-78,elx,ely,9,'#e3b493');limb(elx,ely,lx,ly,7.5,'#edc3a1');
+ limb(31,-78,erx,ery,9,'#e3b493');limb(erx,ery,rx,ry,7.5,'#edc3a1');
+ ellipse(lx,ly,5.6,5.5,'#efc5a4');ellipse(rx,ry,5.6,5.5,'#efc5a4');
+ if(clap>.86){ctx.globalAlpha=.2+.25*hamood.clapFlash;ctx.strokeStyle='#fff2b4';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-59,10+hamood.clapFlash*5,-.85,.85);ctx.stroke();ctx.globalAlpha=1}
+ const neck=ctx.createLinearGradient(-9,-123,12,-88);neck.addColorStop(0,'#d4a27e');neck.addColorStop(.5,'#edc2a0');neck.addColorStop(1,'#bb8669');ctx.fillStyle=neck;ctx.fillRect(-9,-116,18,28);
+ ellipse(-34,-128,7,11,'#d5a180');ellipse(34,-128,7,11,'#d5a180');ellipse(-34,-129,3,5,'#ac765b');ellipse(34,-129,3,5,'#ac765b');
+ const skin=ctx.createLinearGradient(-34,-177,38,-90);skin.addColorStop(0,'#f1d1b1');skin.addColorStop(.48,'#e8b997');skin.addColorStop(.83,'#d7a181');skin.addColorStop(1,'#b98062');ellipse(0,-137,33,47,skin,'#b17f63');
+ ctx.fillStyle='#18191c';ctx.beginPath();ctx.moveTo(-21,-171);ctx.lineTo(-23,-188);ctx.quadraticCurveTo(-22,-198,-12,-197);ctx.lineTo(15,-197);ctx.quadraticCurveTo(25,-196,24,-185);ctx.lineTo(21,-170);ctx.quadraticCurveTo(0,-176,-21,-171);ctx.fill();ctx.fillStyle='#292a2d';for(let i=0;i<5;i++)ctx.fillRect(-18+i*8,-195-(i%2)*2,3,12);
+ const blink=hamood.blink>.995?.2:1;ellipse(-12,-143,11,13*blink,'#faf5ed');ellipse(12,-143,11,13*blink,'#faf5ed');
+ const lx2=clamp((player.x-hamood.x)*.09,-2.1,2.1);ellipse(-11+lx2,-142,5.5,7*blink,'#68422c');ellipse(13+lx2,-142,5.5,7*blink,'#68422c');ellipse(-10+lx2,-144,2,2.5*blink,'#171518');ellipse(14+lx2,-144,2,2.5*blink,'#171518');ellipse(-13+lx2,-145,1.5,1.6,'#fff');ellipse(11+lx2,-145,1.5,1.6,'#fff');
+ ctx.beginPath();ctx.moveTo(0,-139);ctx.quadraticCurveTo(-4,-126,0,-123);ctx.quadraticCurveTo(5,-120,7,-125);ctx.strokeStyle='#c08c6b';ctx.lineWidth=2;ctx.stroke();ellipse(-3,-124,1.5,1,'#9c6c55');ellipse(4,-124,1.5,1,'#9c6c55');
+ ctx.strokeStyle='#79533f';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-22,-159);ctx.quadraticCurveTo(-13,-164,-5,-158);ctx.moveTo(6,-158);ctx.quadraticCurveTo(15,-164,22,-158);ctx.stroke();
+ const mo=.5+.5*Math.sin(t*5.5);ctx.beginPath();ctx.moveTo(-8,-111);ctx.quadraticCurveTo(0,-107+mo*3,8,-111);ctx.quadraticCurveTo(1,-105-mo*3,-8,-111);ctx.fillStyle='#703b35';ctx.fill();
+ ctx.globalAlpha=.25;ellipse(-22,-125,4,2,'#ee9c91');ellipse(22,-125,4,2,'#ee9c91');ctx.globalAlpha=1;ctx.restore();
+}
+function drawPlayer(t){
+ const x=player.x*W,groundY=H*.805,s=Math.min(W,H*.9)/430,j=player.jumpHeight;
+ const runPhase=player.step,run=Math.sin(runPhase),air=clamp(j/105,0,1);
+ // Soft shadow remains on the floor and tightens as the runner rises.
+ ctx.save();ctx.globalAlpha=.34*(1-air*.55);ctx.fillStyle='#02030a';ctx.beginPath();ctx.ellipse(x,groundY+7,18*s*(1-air*.32),5*s*(1-air*.35),0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.translate(x,groundY-j);ctx.rotate(player.lean);ctx.scale(s,s);
+ const armSwing=run*player.run*7,legSwing=run*player.run*9;
+ ctx.strokeStyle=currentTheme.runner;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,-34,8,0,Math.PI*2);ctx.stroke();ctx.shadowColor=currentTheme.runner;ctx.shadowBlur=10;
+ // Torso and arms move opposite to the legs for a more natural running cycle.
+ limb(-1,-25,0,-9,5,currentTheme.runner);
+ limb(-2,-21,-10-armSwing*.45,-15+air*3,4.4,currentTheme.runner);
+ limb(-10-armSwing*.45,-15+air*3,-14-armSwing,-8+air*2,4,currentTheme.runner);
+ limb(2,-21,10+armSwing*.45,-15+air*3,4.4,currentTheme.runner);
+ limb(10+armSwing*.45,-15+air*3,14+armSwing,-8+air*2,4,currentTheme.runner);
+ const kneeL=-4-legSwing*.28,kneeR=4+legSwing*.28;
+ limb(-1,-9,kneeL,-4-air*2,4.5,currentTheme.runner);limb(kneeL,-4-air*2,-9-legSwing*.55,-1-air*5,4.2,currentTheme.runner);
+ limb(1,-9,kneeR,-4-air*2,4.5,currentTheme.runner);limb(kneeR,-4-air*2,9+legSwing*.55,-1-air*5,4.2,currentTheme.runner);
+ ctx.shadowBlur=0;ctx.restore();
+}
+function drawObstacle(o){const z=o.z,g=obstacleGeometry(o,z),{x,y,size}=g;
+ // Highlight the approximate depth where the sprite is close to the runner.
+ const inZone=z>.46&&z<.72;
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=clamp(.45+z*.65,0,1);ctx.fillStyle='#020308';ctx.beginPath();ctx.ellipse(0,size*.55,size*1.15,size*.32,0,0,Math.PI*2);ctx.fill();
+ if(o.type==='crate'){
+  ctx.fillStyle='#a96b35';ctx.fillRect(-size*.72,-size,size*1.44,size);ctx.strokeStyle=inZone?'#ffd56b':'#f0bd76';ctx.lineWidth=Math.max(1,size*.07);ctx.strokeRect(-size*.72,-size,size*1.44,size);ctx.beginPath();ctx.moveTo(-size*.6,-size*.9);ctx.lineTo(size*.6,-size*.1);ctx.moveTo(size*.6,-size*.9);ctx.lineTo(-size*.6,-size*.1);ctx.stroke()
+ }else if(o.type==='tile'){
+  ctx.fillStyle='#4b91a8';ctx.strokeStyle='#c4f5ff';ctx.lineWidth=Math.max(1,size*.08);ctx.beginPath();ctx.moveTo(-size*.9,-size*.71);ctx.lineTo(-size*.58,-size*.95);ctx.lineTo(size*.9,-size*.95);ctx.lineTo(size*.62,-size*.71);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#28596e';ctx.fillRect(-size*.9,-size*.71,size*1.52,size*.71);ctx.strokeRect(-size*.9,-size*.71,size*1.52,size*.71)
+ }else if(o.type==='barrel'){
+  ctx.fillStyle='#8b5bc7';ctx.strokeStyle='#ead8ff';ctx.lineWidth=Math.max(1,size*.08);ctx.beginPath();ctx.ellipse(0,-size*.67,size*.68,size*.38,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillRect(-size*.68,-size*.67,size*1.36,size*.74);ctx.strokeRect(-size*.68,-size*.67,size*1.36,size*.74);ctx.beginPath();ctx.ellipse(0,size*.07,size*.68,size*.38,0,0,Math.PI*2);ctx.fill();ctx.stroke()
+ }else if(o.type==='rock'){
+  ctx.fillStyle='#777d8b';ctx.strokeStyle='#d9e0eb';ctx.lineWidth=Math.max(1,size*.07);ctx.beginPath();ctx.moveTo(-size*.82,size*.22);ctx.lineTo(-size*.66,-size*.42);ctx.lineTo(-size*.18,-size*.88);ctx.lineTo(size*.42,-size*.68);ctx.lineTo(size*.86,-size*.08);ctx.lineTo(size*.62,size*.42);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#aeb6c4';ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(-size*.35,-size*.42);ctx.lineTo(size*.18,-size*.62);ctx.lineTo(size*.48,-size*.16);ctx.closePath();ctx.fill()
+ }else if(o.type==='barrier'){
+  ctx.fillStyle='#e6b84e';ctx.strokeStyle='#fff0b5';ctx.lineWidth=Math.max(1,size*.08);ctx.fillRect(-size*1.12,-size*.52,size*2.24,size*.62);ctx.strokeRect(-size*1.12,-size*.52,size*2.24,size*.62);ctx.strokeStyle='#7c4d21';ctx.lineWidth=Math.max(2,size*.18);ctx.beginPath();ctx.moveTo(-size*.78,-size*.45);ctx.lineTo(-size*.48,-size*.02);ctx.moveTo(-size*.12,-size*.45);ctx.lineTo(size*.18,-size*.02);ctx.moveTo(size*.52,-size*.45);ctx.lineTo(size*.82,-size*.02);ctx.stroke()
+ }else if(o.type==='ball'){
+  const gr=ctx.createRadialGradient(-size*.2,-size*.3,size*.05,0,0,size*.82);gr.addColorStop(0,'#ffb2a3');gr.addColorStop(.55,'#ef5b58');gr.addColorStop(1,'#922f48');ctx.fillStyle=gr;ctx.strokeStyle='#ffd9d1';ctx.lineWidth=Math.max(1,size*.06);ctx.beginPath();ctx.arc(0,-size*.05,size*.72,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#ffd9d188';ctx.lineWidth=Math.max(1,size*.1);ctx.beginPath();ctx.arc(0,-size*.05,size*.48,-.8,1.1);ctx.stroke()
+ }else{
+  ctx.fillStyle=inZone?'#ffb84d':'#ff7c38';ctx.beginPath();ctx.moveTo(0,-size*1.35);ctx.lineTo(size*.8,size*.45);ctx.lineTo(-size*.8,size*.45);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff0d8';ctx.lineWidth=Math.max(1,size*.12);ctx.beginPath();ctx.moveTo(-size*.48,-size*.05);ctx.lineTo(size*.48,-size*.05);ctx.stroke()
+ }
+ ctx.restore()}
+function drawScene(t){drawBackground(t);obstacles.slice().sort((a,b)=>a.z-b.z).forEach(drawObstacle);if(gameState==='menu'){hamood.progress=.04;hamood.x=.5+Math.sin(t*.45)*.025;hamood.clapTimer=99;drawHamood(t);drawPlayer(t)}else{drawHamood(t);drawPlayer(t)}
+ if(gameState==='paused'){ctx.fillStyle='#080a1288';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 25px system-ui';ctx.fillText('بازی متوقف شد',W/2,H*.44);ctx.font='13px system-ui';ctx.fillStyle='#d4d9e4';ctx.fillText('برای ادامه دکمه ▶ را بزن',W/2,H*.44+28)}}
+function frame(now){raf=requestAnimationFrame(frame);if(!last)last=now;const dt=Math.min((now-last)/1000,.04);last=now;if(gameState==='play'){updateBeat(dt);update(dt)}drawScene(now/1000)}
+raf=requestAnimationFrame(frame);
+// ============ UI WIRING ============
+modeButtons.forEach(btn=>btn.addEventListener('click',()=>{gameMode=btn.dataset.mode;updateModeUI();if(gameState==='menu')toast(gameMode==='swipe'?'حالت لمسی انتخاب شد':'حالت دکمه‌ای انتخاب شد')}));
+updateModeUI();
+ui.startBtn.addEventListener('click',startGame);
+$('againBtn').addEventListener('click',startGame);
+$('backBtn').addEventListener('click',()=>{gameState='menu';pauseMusic();if(silenceTimer){clearTimeout(silenceTimer);silenceTimer=null}ui.end.classList.add('hidden');ui.start.classList.remove('hidden');ui.pause.classList.remove('hidden');ui.pause.textContent='Ⅱ'});
+ui.pause.addEventListener('click',()=>{if(gameState==='play'||gameState==='paused')pauseGame();else if(gameState==='menu')toast('اول بازی را شروع کن')});
+ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'🔊':'🔇';if(!soundOn){pauseMusic();toast('صدا خاموش شد')}else{initAudioCtx();if(chosenAudio&&gameState==='play'&&!audioFailed)chosenAudio.play().catch(()=>{});toast('صدا روشن شد')}});
+ui.pick.addEventListener('click',()=>ui.file.click());
+ui.file.addEventListener('change',()=>{const f=ui.file.files&&ui.file.files[0];if(!f)return;if(!f.type.startsWith('audio/')){toast('لطفاً فایل صوتی انتخاب کن');return}try{if(audioObjectUrl)URL.revokeObjectURL(audioObjectUrl);if(chosenAudio){chosenAudio.pause();chosenAudio.removeAttribute('src');chosenAudio.load()}if(audioSource){try{audioSource.disconnect()}catch(e){}audioSource=null}audioObjectUrl=URL.createObjectURL(f);chosenAudio=new Audio(audioObjectUrl);chosenAudio.loop=false;chosenAudio.volume=.48;usingDefaultAudio=false;audioFailed=false;audioSignalSeen=false;audioNoiseFloor=.035;lastAudioClapTime=-10;previousSpectrum=null;analyser=null;chosenAudio.addEventListener('ended',onMusicEnded);setupAnalyser();ui.pick.textContent='🎵 فایل شخصی آماده است ✓';toast('صدای دلخواه بارگذاری شد')}catch(e){toast('این فایل باز نشد')}});
+function bindMove(btn,dir){const down=e=>{e.preventDefault();initAudioCtx();keys[dir]=true;btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(_){}if(gameState==='menu')toast('اول «شروع فرار» را بزن')};const up=e=>{keys[dir]=false;btn.classList.remove('down')};btn.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up))}
+bindMove($('leftBtn'),'left');bindMove($('rightBtn'),'right');
+function bindJump(btn){const down=e=>{e.preventDefault();initAudioCtx();if(startJump()){btn.classList.add('down');try{btn.setPointerCapture(e.pointerId)}catch(_){}}};const up=()=>btn.classList.remove('down');btn.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,up));btn.addEventListener('click',e=>{if(e.detail===0)startJump()})}
+bindJump(ui.jump);
+let swipeActive=false,swipeId=null,swipeStartX=0,swipeStartY=0,swipeMoved=false,swipeJumped=false,swipeTapTimer=null;
+canvas.addEventListener('pointerdown',e=>{
+ if(gameState!=='play')return;
+ swipeActive=true;swipeId=e.pointerId;swipeStartX=e.clientX;swipeStartY=e.clientY;swipeMoved=false;swipeJumped=false;
+ if(gameMode==='swipe'){swipeTapTimer=setTimeout(()=>{if(swipeActive&&!swipeMoved&&gameState==='play')swipeJumped=startJump()},85);}
+ if(gameMode==='buttons')player.target=clamp(e.clientX/W,.08,.92);
+ try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+ e.preventDefault();
+},{passive:false});
+canvas.addEventListener('pointermove',e=>{
+ if(!swipeActive||e.pointerId!==swipeId||gameState!=='play')return;
+ const dx=e.clientX-swipeStartX,dy=e.clientY-swipeStartY;
+ if(Math.abs(dx)>9||Math.abs(dy)>9){swipeMoved=true;if(swipeTapTimer){clearTimeout(swipeTapTimer);swipeTapTimer=null}}
+ if(gameMode==='swipe'){
+  if(!swipeJumped&&dy<-32&&Math.abs(dy)>Math.abs(dx)*.8){swipeJumped=startJump();return}
+  if(!swipeJumped&&swipeMoved)player.target=clamp(e.clientX/W,.08,.92);
+ }else{
+  if(!swipeJumped&&dy<-34&&Math.abs(dy)>Math.abs(dx)*.8){swipeJumped=startJump();return}
+  if(!swipeJumped)player.target=clamp(e.clientX/W,.08,.92);
+ }
+ e.preventDefault();
+},{passive:false});
+function endSwipe(e){if(e.pointerId===swipeId){if(swipeTapTimer){clearTimeout(swipeTapTimer);swipeTapTimer=null}if(gameState==='play'&&e.type==='pointerup'&&gameMode==='swipe'&&!swipeMoved&&!swipeJumped)startJump();swipeActive=false;swipeId=null}}
+canvas.addEventListener('pointerup',endSwipe);canvas.addEventListener('pointercancel',endSwipe);
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','a','A','d','D',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=true;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=true;if(e.key===' '&&!e.repeat){if(gameState==='paused')pauseGame();else if(gameState==='play')startJump();}if(e.key==='Escape'&&gameState==='play')pauseGame()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=false});
+window.addEventListener('blur',()=>{keys.left=keys.right=false;if(ui.jump)ui.jump.classList.remove('down')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameState==='play')pauseGame()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+})();
+</script>
+</body>
+</html>
