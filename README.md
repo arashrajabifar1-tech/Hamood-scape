@@ -16,3 +16,6 @@
 - Language: Persian (fa)
 - Type: Standalone HTML5 game
 - Entry point: `index.html`
+
+
+فرایند انتشار Pages به‌صورت خودکار همگام‌سازی Artifact را پیش از Deploy انجام می‌دهد.
