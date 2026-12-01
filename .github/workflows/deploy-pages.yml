@@ -42,6 +42,9 @@ jobs:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Allow artifact metadata to propagate
+        run: sleep 15
+
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
