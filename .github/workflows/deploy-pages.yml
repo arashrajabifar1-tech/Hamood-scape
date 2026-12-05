@@ -1,4 +1,4 @@
-name: Publish Hamood Escape v2.5 to GitHub Pages
+name: Test and deploy Hamood Escape to GitHub Pages
 
 on:
   push:
@@ -6,37 +6,71 @@ on:
       - main
     paths:
       - index.html
+      - tests/**
+      - .github/workflows/deploy-pages.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - index.html
+      - tests/**
       - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
+
 jobs:
+  smoke-test:
+    name: Validate game source before publishing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Run dependency-free game smoke tests
+        run: node tests/smoke-test.cjs
+
   deploy:
+    name: Publish tested game to GitHub Pages
+    needs: smoke-test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Check out source
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Enable and configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Prepare static site
         run: |
           mkdir -p _site
           cp index.html _site/index.html
           touch _site/.nojekyll
-
-      - name: Enable and configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4
