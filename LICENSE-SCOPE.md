@@ -10,7 +10,7 @@ Unless a file or directory contains an explicit license notice stating otherwise
 
 ## Attribution and redistribution
 
-Use, modification and redistribution of covered code, including commercial use, are permitted under Apache License 2.0. Preserve the license and applicable copyright notices, and include the attribution notices from `NOTICE` as required by the license when redistributing a derivative work. Do not claim authorship of the original project or present a modified fork as the official release.
+Use, modification and redistribution of covered code, including commercial use, are permitted under Apache License 2.0. Preserve the license and applicable copyright notices, and include the attribution notices from `NOTICE` as required by the license when redistributing a derivative work. For clear provenance, please label modified forks as modified and do not imply official endorsement. This is a brand and attribution clarification, not an additional restriction on the rights granted by the license.
 
 ## Contributions
 
