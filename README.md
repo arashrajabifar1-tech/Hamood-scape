@@ -54,10 +54,11 @@ Before publishing a change, check:
 | `.github/workflows/deploy-pages.yml` | GitHub Pages build and deployment |
 | `README.md` | Project overview and maintainer notes |
 
-## License and asset rights
+## License and attribution
 
-No explicit repository license is currently declared. Public visibility does not grant permission to reuse or redistribute the game code, artwork, audio or other assets. A license should be added only after the owner confirms the intended reuse terms and rights for all included assets.
+Original source code and documentation covered by this repository's license are released under **Apache License 2.0**. Commercial use, modification and redistribution are permitted under its terms. Preserve the copyright and attribution notices in `NOTICE` as required by the license.
 
+This license does **not** automatically cover third-party libraries, media assets (including assets embedded in source files), icons, fonts, binaries, or trademarks. Their respective rights and licenses remain in force. See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) and [NOTICE](NOTICE). The Tizandish name and logo are not licensed for unrestricted use.
 ## Contributing
 
 Small, focused pull requests are welcome. Describe the affected gameplay state, browser/device used, and the steps needed to reproduce a bug. Avoid uploading private data, credentials or copyrighted game assets without permission.
