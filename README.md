@@ -54,9 +54,9 @@ Before publishing a change, check:
 | `.github/workflows/deploy-pages.yml` | GitHub Pages build and deployment |
 | `README.md` | Project overview and maintainer notes |
 
-## License and asset rights
+## License and reuse
 
-No explicit repository license is currently declared. Public visibility does not grant permission to reuse or redistribute the game code, artwork, audio or other assets. A license should be added only after the owner confirms the intended reuse terms and rights for all included assets.
+Original source code and owner-authored documentation in this repository are licensed under the scoped MIT terms in [LICENSE](LICENSE). This does **not** license third-party libraries, frameworks, trademarks, brand names, logos, fonts, artwork, icons, audio, video, models, datasets, proprietary drivers, game assets or other materials owned by someone else; those retain their own license or permission terms. See the scope notice in LICENSE before reuse.
 
 ## Contributing
 
